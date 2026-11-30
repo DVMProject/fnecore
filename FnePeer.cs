@@ -1300,12 +1300,20 @@ namespace fnecore
                                                         bool affiliated = (message[offs + 3] & 0x40) == 0x40;
                                                         bool nonPreferred = (message[offs + 3] & 0x80) == 0x80;
 
+                                                        // Match Host: clear-only takes precedence if both strapping bits are set.
+                                                        TalkgroupStrapping strapping = (message[offs + 3] & 0x10) != 0
+                                                            ? TalkgroupStrapping.ClearOnly
+                                                            : (message[offs + 3] & 0x20) != 0
+                                                                ? TalkgroupStrapping.EncryptedOnly
+                                                                : TalkgroupStrapping.Selectable;
+
                                                         TalkgroupEntry entry = new TalkgroupEntry()
                                                         {
                                                             ID = id,
                                                             Slot = slot,
                                                             Affiliated = affiliated,
                                                             NonPreferred = nonPreferred,
+                                                            Strapping = strapping,
                                                             Invalid = false
                                                         };
 

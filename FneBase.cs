@@ -205,6 +205,19 @@ namespace fnecore
     } // public class PeerInformation
 
     /// <summary>
+    /// Transmit encryption policy announced by the FNE master for a talkgroup.
+    /// </summary>
+    public enum TalkgroupStrapping : byte
+    {
+        /// <summary>Clear and encrypted traffic are permitted.</summary>
+        Selectable = 0,
+        /// <summary>Only encrypted traffic is permitted.</summary>
+        EncryptedOnly = 1,
+        /// <summary>Only clear traffic is permitted.</summary>
+        ClearOnly = 2
+    }
+
+    /// <summary>
     /// Represents a talkgroup as announced from the FNE master.
     /// </summary>
     public class TalkgroupEntry
@@ -217,6 +230,11 @@ namespace fnecore
         /// Slot Number.
         /// </summary>
         public byte Slot;
+
+        /// <summary>
+        /// Encryption policy. Defaults to selectable when the master supplies neither strapping flag.
+        /// </summary>
+        public TalkgroupStrapping Strapping;
 
         /// <summary>
         /// 
