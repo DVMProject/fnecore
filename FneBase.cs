@@ -108,6 +108,13 @@ namespace fnecore
         /// </summary>
         public PeerConnectionClass PeerClass = PeerConnectionClass.PEER_CONN_CLASS_STANDARD;
 
+        /// <summary>
+        /// Local FNE master peer ID advertised by neighbor peers, not the outgoing connection's peer ID.
+        /// Zero leaves the field omitted so the receiving FNE retains its legacy fallback.
+        /// Ignored for other peer classes.
+        /// </summary>
+        public uint MasterPeerId = 0;
+
         /*
         ** [deprecated] bryanb: this shit will need to be removed for R05A06 core
         */

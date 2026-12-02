@@ -1646,6 +1646,9 @@ namespace fnecore
                                                     {
                                                         jsonWriter.WriteNumber("peerClass", (int)info.Details.PeerClass);
 
+                                                        if (info.Details.PeerClass == PeerConnectionClass.PEER_CONN_CLASS_NEIGHBOR && info.Details.MasterPeerId != 0)
+                                                            jsonWriter.WriteNumber("masterPeerId", info.Details.MasterPeerId);
+
                                                         /*
                                                         ** [deprecated] bryanb: this shit will need to be removed for R05A06 core
                                                         */
