@@ -1019,6 +1019,7 @@ namespace fnecore
         private void RotateMasterEndpont()
         {
             ClearRadioAliasSyncRequests();
+            bool reconnectMetadata = false;
 
             // the listen and maintainence routines may rotate at the same time, and HA parameters from the
             // master may replace the HA IP list mid-rotation
@@ -1037,12 +1038,17 @@ namespace fnecore
                     }
 
                     Log(LogLevel.ERROR, $"({systemName}) Not connected or lost connection to {masterEndpoint}; trying next HA {entry.EndPoint}...");
+                    reconnectMetadata = !masterEndpoint.Equals(entry.EndPoint);
                     masterEndpoint = entry.EndPoint;
                     metadataEndpoint = new IPEndPoint(masterEndpoint.Address, masterEndpoint.Port + 1);
                 }
 
                 ++retryCount;
             }
+
+            // Traffic reconnects in the caller. A healthy metadata socket would otherwise stay on the old master.
+            if (reconnectMetadata)
+                TryReconnect(clientMetadata, metadataEndpoint);
         }
 
         /// <summary>
