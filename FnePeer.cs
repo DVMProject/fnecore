@@ -94,6 +94,7 @@ namespace fnecore
 
         private int retryCount;
         private int maxRetryCount = Constants.MAX_RETRY_BEFORE_RECONNECT;
+        private int unansweredPings;
 
         private bool trafficLogging;
 
@@ -1420,8 +1421,9 @@ namespace fnecore
 
                             case Constants.NET_FUNC_PONG:                                                   // Master Ping Response
                                 {
-                                    if (this.peerId == peerId)
+                                    if (this.peerId == peerId && info.State == ConnectionState.RUNNING)
                                     {
+                                        Interlocked.Exchange(ref unansweredPings, 0);
                                         PingsAcked++;
                                         Log(LogLevel.DEBUG, $"({systemName}) PEER {this.peerId} MSTPONG received, pongs since connected {PingsAcked}");
                                     }
@@ -1684,6 +1686,7 @@ namespace fnecore
                                     {
                                         if (this.peerId == peerId)
                                         {
+                                            Interlocked.Exchange(ref unansweredPings, 0);
                                             info.State = ConnectionState.RUNNING;
                                             Log(LogLevel.INFO, $"({systemName}) PEER {this.peerId} connection to MASTER completed");
 
@@ -2039,12 +2042,15 @@ namespace fnecore
                         Log(LogLevel.INFO, $"({systemName}) Sending login request to MASTER {masterEndpoint}");
                     }
 
-                    // if we are connected, sent a ping to the master and increment the counter
+                    // Count only completed intervals. Arm before sending so even an immediate
+                    // PONG on the receive thread clears this ping as well as earlier misses.
                     if (info.State == ConnectionState.RUNNING)
                     {
-                        if (PingsSent > (PingsAcked + MAX_MISSED_PEER_PINGS))
+                        int missed = Interlocked.Increment(ref unansweredPings) - 1;
+                        if (missed > MAX_MISSED_PEER_PINGS)
                         {
-                            Log(LogLevel.WARNING, $"({systemName} Peer connection lost to {masterEndpoint}; reconnecting...");
+                            Log(LogLevel.WARNING, $"({systemName}) PEER {peerId} reconnecting to {masterEndpoint}: " +
+                                $"{missed} consecutive unanswered ping intervals ({PingTime}s each, sent={PingsSent}, acked={PingsAcked})");
                             RotateMasterEndpont();
 
                             // reset states
